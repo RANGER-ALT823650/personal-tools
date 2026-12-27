@@ -1,0 +1,11 @@
+# Build artifacts
+build/
+
+# macOS
+.DS_Store
+
+# Xcode user data
+xcuserdata/
+
+# Claude settings (local, machine-specific)
+.claude/settings.local.json

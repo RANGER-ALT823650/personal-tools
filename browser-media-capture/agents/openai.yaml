@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser Media To Music"
+  short_description: "Capture browser media and favorite it in Music"
+  default_prompt: "Use $browser-media-capture to save a browser-playable song and add it to Music.app Favorites."
