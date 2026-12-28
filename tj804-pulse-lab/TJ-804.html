@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1015">
+<title>心形流水灯 · TJ-804 电路实验室</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0f14;--panel:#121a22;--border:#29343e;--fg:#f0f5fa;--sub:#a3b1bf;--aqua:#7cf1d5;--red:#ff6c6c;--green:#50e7a5;--yellow:#ffd15c;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,select,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;padding:0}button svg{width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.9}
+button,select{-webkit-tap-highlight-color:transparent;transition:color .15s,background .15s}button:hover{color:white;background:#26323b}button:active{transform:scale(.975)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--aqua);outline-offset:4px}
+.wrap{width:min(1130px,92%);margin-inline:auto}
+header{border-bottom:1px solid #202b34;background:#0c1117}
+.mast,.brand,.stageBar,.transport,.headline,.aftertitle,.scopeTitle,.experiment,.tunes,.bookhead,.intro,.groups{display:flex;align-items:center}
+.mast{height:68px;gap:19px}.brand{gap:12px;font-weight:630;letter-spacing:1px;font-size:1.06rem}.brand svg{color:var(--aqua)}.model{font:500 .92rem var(--mono);color:var(--sub);padding:2px 0 2px 18px;border-left:1px solid #36434e;letter-spacing:1px}
+.noteBtn{margin-left:auto;min-height:40px;border-radius:9px;font-size:.94rem;color:#cfdae4;gap:9px;padding-inline:11px}
+.intro{gap:24px;align-items:baseline;margin-block:32px 23px}.intro h1{font-size:clamp(1.85rem,3.4vw,2.25rem);letter-spacing:.025em;line-height:1.35;font-weight:680}.intro p,.scopeIntro,.experiment p{font-size:1rem;color:var(--sub);line-height:1.65}
+.lab,.scope{border:1px solid var(--border);border-radius:22px;background:var(--panel);overflow:hidden}
+.lab{display:grid;grid-template-columns:51% 49%}
+.view{border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:0}
+.stage{background:radial-gradient(ellipse at 50% 46%,#1f44465c,transparent 68%),radial-gradient(#5160714d .8px, transparent 1px) 0 0/16px 16px,#0c131a;position:relative;isolation:isolate;display:grid;place-items:center;flex:1;padding:42px 14px 22px}
+.stageBar{position:absolute;top:10px;left:20px;right:16px;justify-content:space-between;z-index:1}
+#modeTag{display:flex;gap:9px;align-items:center;color:#b5c4ce;font-size:.88rem}
+#modeTag b{display:block;height:7px;width:7px;border-radius:50%;background:var(--aqua);box-shadow:0 0 12px #7cf1d566}
+#modeTag.stop b{background:var(--sub);box-shadow:none}
+.labelSwitch{font-size:.88rem;color:#bcc8d4;border:1px solid #3c4a55;border-radius:9px;padding:5px 13px;min-height:32px;position:relative}.labelSwitch:after{content:'';position:absolute;inset:-6px}
+.labelSwitch[aria-pressed=true]{border-color:var(--aqua);color:var(--aqua);background:#173130}
+#board{width:min(96%,473px);overflow:visible;display:block;filter:drop-shadow(0 16px 14px #0005)}
+#board text,.circuitblock text,#tracks text{user-select:none;font-family:var(--mono)}
+.lamp.off .light,.lamp.on .unlit{visibility:hidden}.labelD{display:none}#board.numbered .labelD{display:block}
+#board.numbered .light .specular{opacity:.12}
+.transport{padding:16px 18px;justify-content:center;gap:clamp(7px,1.5vw,19px);border-top:1px solid var(--border);background:#141d26}
+.transport button,.speed select{height:44px;font-weight:500;font-size:.94rem;white-space:nowrap;border-radius:12px}
+.transport button{padding:0 10px;gap:6px}.transport svg{width:18px;height:18px}
+#play{min-width:104px;background:var(--aqua);color:#0b231f;font-weight:620}#play:hover{background:#a9ffe7}#play svg{stroke-width:3}
+.speed,.pick{position:relative}.speed select,.pick select{appearance:none;-webkit-appearance:none;padding:0 33px 0 14px;background:#1c2833;border:1px solid #364450;border-radius:10px;min-width:82px}
+.speed:before,.pick:before{position:absolute;content:"";right:15px;top:calc(50% - 6px);width:7px;height:7px;border:solid #c6d3de;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.explain{min-width:0;padding:28px 31px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.group{display:flex;gap:9px;align-items:center;border:1px solid #31414a;padding:11px 8px;justify-content:center;border-radius:10px;background:#19242e}
+.group i,.paths i{width:10px;height:10px;border-radius:100%;background:var(--co);box-shadow:0 0 11px color-mix(in srgb,var(--co),transparent 55%);flex:none}
+.group b{font:600 .96rem var(--mono);color:#dce8f0}.group span{font-size:.9rem;color:#e0e9f1}
+.group.off{background:#10161d;border-style:dashed;border-color:#48545f}.group.off i{background:transparent;border:1.7px solid var(--co);box-shadow:none}.group.off span{color:var(--sub)}
+.headline,.aftertitle,.scopeTitle,.experiment,.bookhead{justify-content:space-between}
+.headline{margin:7px 0 -6px}h2{font-size:1.33rem;line-height:1.4;font-weight:610;letter-spacing:.02em}.counter,.scopeTitle span{color:var(--sub);font-size:.9rem;font-variant-numeric:tabular-nums}
+.reason{line-height:1.75;font-size:1rem;color:#c2d0dc}
+.circuitblock{display:grid;place-items:center;background:#0d151d;border:1px solid #22303a;border-radius:14px;padding:11px 13px;flex:1}
+#pair{width:100%;max-width:433px;display:block;overflow:visible}.circuitblock text{fill:#deebf3;font-size:16px}.circuitblock .s{font:15px -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+.aftertitle{gap:8px;color:#dce6ee;font-size:.94rem}#voltage{color:var(--aqua);font:600 1.08rem var(--mono)}.meter{margin:10px 0 11px;width:100%;overflow:hidden;border-radius:4px;background:#32404b;height:5px}
+#fill{display:block;width:100%;height:100%;background:var(--aqua);transform-origin:left}
+.scope{margin-top:21px;padding:28px 32px 25px}.scopeTitle{margin-bottom:8px}
+.traceWrap{margin:19px 0 25px;--left:106px;--right:22px}
+#tracks{display:block;position:relative;width:100%;height:216px;touch-action:pan-y;cursor:crosshair}
+#tracks svg{width:100%;height:100%;display:block;overflow:visible}
+#tracks text{font-size:14px}#scrubWrap{margin-left:var(--left);margin-right:var(--right)}
+#scrub{width:calc(100% + 18px);margin:0 -9px;display:block;height:32px;accent-color:var(--aqua);padding:0}
+#ticks{display:flex;justify-content:space-between;position:relative;height:20px}
+#ticks span{color:var(--sub);font:14px var(--mono);position:absolute;transform:translateX(-50%);white-space:nowrap}
+#ticks span:first-child{left:0}#ticks span:nth-child(2){left:33.3333%}#ticks span:nth-child(3){left:66.6666%}#ticks span:last-child{right:-14px;transform:none}
+.experiment{border-top:1px solid var(--border);padding-top:23px;gap:24px;flex-wrap:wrap}h3{font-size:1.08rem;margin-bottom:6px;font-weight:580}
+.tunes{gap:26px;align-items:end}.tunes label,#rc{display:grid;gap:8px;font-size:.88rem;color:#afc0cf}.pick select{height:42px;color:var(--fg);font-size:1rem}.pick{display:grid}
+#tau{height:42px;display:flex;align-items:center;color:var(--aqua);font:500 1.17rem var(--mono);min-width:103px}
+footer{color:#93a4b4;line-height:1.75;margin:20px 4px 34px;font-size:.88rem}footer button{color:var(--aqua);padding:3px 6px;border-radius:4px}
+dialog{max-width:620px;width:92vw;max-height:86dvh;padding:0;color:var(--fg);border:1px solid #394852;background:#121b24;border-radius:20px;box-shadow:0 10px 48px #0007}
+dialog::backdrop{background:#03070cbf;backdrop-filter:blur(6px)}
+body:has(dialog[open]){overflow:hidden}.bookhead{position:sticky;top:0;background:#121b24;padding:15px 26px;border-bottom:1px solid #293742;z-index:2}.bookhead button{width:44px;height:44px;border-radius:12px}.bookhead h2{font-size:1.2rem}.bookbody{padding:0 27px 30px}.bookbody p{color:#cad5df;line-height:1.85;margin:8px 0 0}.bookbody h3{margin:24px 0 8px;color:var(--aqua);scroll-margin-top:92px}
+.paths,.eq{padding:12px 15px;background:#0b141c;margin:14px 0;border-radius:10px}.paths p,.eq p{margin:0;line-height:2}.paths i{display:inline-block;margin-right:9px}.paths p:nth-child(1){--co:var(--red)}.paths p:nth-child(2){--co:var(--green)}.paths p:nth-child(3){--co:var(--yellow)}
+table{border-collapse:collapse;margin:14px 0;width:100%;font-size:.94rem;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:9px 2px;border-bottom:1px solid #33404e}th{color:var(--sub);font-weight:500}
+.eq{font-family:var(--mono);font-size:.94rem}
+@media(max-width:1060px){.wrap{width:94%}.explain{padding:22px;gap:13px}.transport{gap:8px;padding-inline:6px}.transport button{padding-inline:5px}#play{min-width:90px}.group{gap:6px;padding:11px 3px}.groups{gap:6px}.stage{padding-inline:8px}.intro{margin:24px 0 19px}}
+@media(max-width:860px){.wrap{max-width:635px;width:92%}.lab{grid-template-columns:100%}.view{border-right:0;border-bottom:1px solid var(--border)}#board{width:min(91%,433px)}.transport{gap:5%;padding:13px 8px}.explain{padding:23px 25px;gap:18px}.intro{display:block}.intro p{margin-top:6px}.scope{padding:23px 25px}.tunes{width:100%;justify-content:space-between}.experiment{gap:14px}.stage{padding-block:36px 19px}.group{gap:12px}}
+@media(max-width:550px){.mast{height:56px;gap:12px}.brand{gap:8px;font-size:.98rem}.brand svg{width:29px}.model{padding-left:11px;font-size:.83rem}.noteBtn{padding-inline:0;gap:6px;font-size:.9rem}.intro{margin:20px 0 16px}.intro h1{font-size:1.7rem}.intro p{font-size:.96rem;line-height:1.5}.lab,.scope{border-radius:17px}.stageBar{top:7px;left:14px;right:10px}.stage{padding:39px 3px 14px}#board{width:94%}.transport{justify-content:space-evenly;gap:5px;padding:10px 5px}.transport button,.speed select{font-size:.89rem;gap:3px}.transport svg{width:15px;height:15px}.speed select{min-width:65px;padding-left:10px;padding-right:26px}.speed:before{right:11px}#play{min-width:81px}.explain{gap:14px;padding:18px 15px 20px}.group{gap:6px;min-height:44px;padding:6px 2px}.group i{width:8px;height:8px}.group b,.group span{font-size:.88rem}.headline{margin-block:4px -5px}h2{font-size:1.2rem}.circuitblock{padding:10px 2px}.scope{padding:19px 15px;margin-top:16px}.scopeTitle span{font-size:.83rem}.traceWrap{--left:67px;--right:13px;margin-top:12px}.scopeIntro,.experiment p{font-size:.96rem}#ticks span,#tracks text{font-size:12px}.tunes{gap:10px}.pick select{min-width:75px;padding:0 25px 0 8px;font-size:.94rem}.pick:before{right:10px}.tunes label,#rc{font-size:.83rem}#tau{min-width:77px;font-size:.98rem}.bookhead{padding:9px 17px}.bookbody{padding:0 17px 22px}.paths,.eq{padding:10px}.paths{font-size:.9rem}.eq{font-size:.84rem}td,th{font-size:.85rem}}
+@media(max-width:375px){.wrap{width:95%}.transport button svg:not(#play svg){display:none}.transport button{min-width:56px}.transport{gap:2px}.group{gap:4px}.group span,.group b{font-size:.82rem}.explain,.scope{padding-inline:10px}.tunes{gap:5px}.model{font-size:.78rem}.traceWrap{--left:55px}.noteBtn{font-size:.84rem}#tracks text{font-size:11.5px}.bookbody{padding-inline:11px}.paths{font-size:.83rem}}
+#board.numbered .on .labelD circle{fill-opacity:0}
+#board.numbered .on .labelD text{fill:#211c1b}
+#board.numbered .off .labelD text{fill:#bac4cf}
+</style>
+</head>
+<body>
+<header><div class="wrap mast">
+  <div class="brand"><svg viewBox="0 0 36 30" width="36" height="30" fill="none" aria-hidden="true"><path d="M1 17h7V5h9v20h9V13h9" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/></svg>电路实验室</div>
+  <span class="model">TJ-804</span>
+  <button id="notes" class="noteBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>原理笔记</button>
+</div></header>
+<main class="wrap">
+  <div class="intro"><h1>心形流水灯</h1><p>盯住任意一个暗点，每换一拍，它都会顺时针挪一个灯位。</p></div>
+  <div class="lab">
+    <section class="view" aria-label="心形流水灯演示">
+      <div class="stage">
+        <div class="stageBar"><span id="modeTag"><b></b><span>慢放中</span></span><button class="labelSwitch" id="labelSwitch" aria-pressed="false">灯号</button></div>
+        <svg id="board" aria-label="18 颗灯沿心形按红、绿、黄交错排列" role="img" viewBox="0 0 600 538"></svg>
+      </div>
+      <div class="transport">
+        <button id="prev" aria-label="上一步，退回前一组"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg><span>上一步</span></button>
+        <button id="play"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 5v14M17 5v14"/></svg><span>暂停</span></button>
+        <button id="next" aria-label="下一步，切换到下一组"><span>下一步</span><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg></button>
+        <div class="speed"><select id="speed" aria-label="播放速度"><option value="30">慢放</option><option value="6">连闪</option><option value="60">细看</option></select></div>
+      </div>
+    </section>
+    <section class="explain" aria-label="当前电路状态">
+      <div class="groups" id="groups"></div>
+      <div class="headline"><h2 id="stateTitle">绿灯熄灭</h2><span class="counter" id="counter">第 1 / 3 拍</span></div>
+      <p class="reason" id="why"></p>
+      <section class="circuitblock">
+        <svg id="pair" viewBox="0 0 430 208" role="img" aria-label="前一级集电极、电容和下一级基极的连接"></svg>
+      </section>
+      <div class="after"><div class="aftertitle"><span id="chargeLabel"></span><output id="voltage"></output></div><div class="meter"><i id="fill"></i></div><p class="reason" id="then"></p></div>
+    </section>
+  </div>
+  <section class="scope" aria-label="基极电压波形与元件参数">
+    <div class="scopeTitle"><h2>三路基极电压</h2><span>一个周期 · 示意波形</span></div>
+    <p class="scopeIntro">拖动时间线，看哪条曲线正从低处回升。它对应的那组灯此刻熄灭。</p>
+    <div class="traceWrap">
+      <div id="tracks"></div>
+      <div id="scrubWrap"><input type="range" min="0" max="2999" value="0" id="scrub" aria-label="在三拍之间拖动时间线"><div id="ticks"><span>0</span><span></span><span></span><span></span></div></div>
+    </div>
+    <div class="experiment">
+      <div><h3>试着让灯闪慢一点</h3><p>增大电阻或电容，观察每一拍的变化。</p></div>
+      <div class="tunes">
+        <label>R1–R3<span class="pick"><select id="res"><option value="2.2">2.2 kΩ</option><option value="4.7" selected>4.7 kΩ</option><option value="10">10 kΩ</option></select></span></label>
+        <label>C1–C3<span class="pick"><select id="cap"><option value="22">22 μF</option><option value="47" selected>47 μF</option><option value="100">100 μF</option></select></span></label>
+        <div id="rc"><span>RC 时间常数</span><output id="tau"></output></div>
+      </div>
+    </div>
+  </section>
+  <footer>教学模型按 5 V 供电、集电极下降 2.5 V 估算。三组参数取相同值，实物节拍会随器件特性变化。板面走线仅作示意。<button id="more">查看计算</button></footer>
+</main>
+<dialog id="book" aria-labelledby="bookname">
+  <div class="bookhead"><h2 id="bookname">原理笔记</h2><button id="close" aria-label="关闭原理笔记"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="bookbody">
+    <h3>为什么三只三极管能控制 18 颗灯？</h3>
+    <p>把 9013 三极管看成由基极控制的开关。它导通时，电流从电源正极出发，经过一组六颗并联的 LED、一个 100 Ω 限流电阻，再经三极管流到地。它截止时，稳态下这条通路被切断。</p>
+    <div class="paths"><p><i></i>Q1 · 红灯　D1、4、7、10、13、16</p><p><i></i>Q2 · 绿灯　D2、5、8、11、14、17</p><p><i></i>Q3 · 黄灯　D3、6、9、12、15、18</p></div>
+    <p>三种颜色在板上交错排列。正常振荡时有两组亮、一组灭。六个暗点一起沿顺时针移动，三拍后，图案回到原来的样子。</p>
+    <h3>电容为什么能让下一组熄灭？</h3>
+    <p>看 C2。左端接 Q1 集电极，右端接 Q2 基极。电容两端的电压差不能突变，所以左端突然降低时，右端也会跟着降低。下面是示例电压，均相对地测量。</p>
+    <table><thead><tr><th>Q1 状态</th><th>左端</th><th>右端</th><th>两端之差</th></tr></thead><tbody><tr><td>导通前</td><td>2.7 V</td><td>0.7 V</td><td>2.0 V</td></tr><tr><td>刚导通</td><td>0.2 V</td><td>−1.8 V</td><td>2.0 V</td></tr></tbody></table>
+    <p>Q2 的发射极接地，基极被拉到 −1.8 V 时，Q2 截止。之后电源通过 R2 慢慢把基极电压拉回去。接近 0.7 V，Q2 重新导通，绿灯亮起。它的集电极电压随即下降，经 C3 把 Q3 的基极拉低，黄灯熄灭。</p>
+    <h3>谁启动了第一拍？</h3>
+    <p>元件总有细微差异。刚上电时，某只管子会先导通。三段连接首尾相接，Q1 通过 C2 影响 Q2，Q2 通过 C3 影响 Q3，Q3 再通过 C1 影响 Q1。演示从绿灯灭的那一拍切入，实物每次启动的第一组可能不同。</p>
+    <h3 id="math">为什么换大电容会变慢？</h3>
+    <p>以 Q2 为例，在它截止时，把 Q1 集电极近似看作固定低电位。基极电压按 RC 规律向电源电压回升。相同的电流流过更大的电容时，电压变化更慢。电阻变大也会让充电电流变小。</p>
+    <div class="eq"><p>τ = R₂C₂</p><p>V<sub>B2</sub>(t) = 5 − 6.8 e<sup>−t/τ</sup>　(V)</p><p>每拍时长 ≈ τ ln(6.8 / 4.3) ≈ 0.458 τ</p></div>
+    <p id="actual"></p>
+    <p>这里把 0.7 V 当作近似导通点，忽略开关过渡时间和各色 LED 压降差异。播放速度只影响观看，图中的时间均为模型估算。R4、R5、R6 各为 100 Ω，主要负责限制灯组电流。</p>
+  </div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const colors=['#ff6363','#52e599','#ffd04e'],names=['红','绿','黄'];
+const leds=[[381,48],[465,40],[531,91],[554,171],[534,254],[493,331],[441,400],[371,456],[301,492],[228,456],[158,400],[105,331],[65,254],[46,171],[69,91],[135,40],[219,48],[300,95]];
+const defs=`<defs>
+<linearGradient id="base" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#1b4848"/><stop offset=".46" stop-color="#133537"/><stop offset="1" stop-color="#0e2d31"/></linearGradient>
+<linearGradient id="lead" x2=".6" y2="1"><stop stop-color="#799092"/><stop offset=".34" stop-color="#daeae6"/><stop offset=".8" stop-color="#89989a"/><stop offset="1" stop-color="#4a6567"/></linearGradient>
+<linearGradient id="resin" x2="0" y2="1"><stop stop-color="#244a63"/><stop offset=".3" stop-color="#8abbce"/><stop offset=".66" stop-color="#5996b0"/><stop offset="1" stop-color="#173249"/></linearGradient>
+<radialGradient id="capMetal" cx=".33" cy=".23" r=".8"><stop stop-color="#ecf1ed"/><stop offset=".68" stop-color="#96abae"/><stop offset="1" stop-color="#647982"/></radialGradient>
+<linearGradient id="black" x2=".7" y2=".95"><stop stop-color="#454d56"/><stop offset=".5" stop-color="#24292e"/><stop offset="1" stop-color="#10161d"/></linearGradient>
+<pattern id="matte" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".48" fill="#a7dbc5" opacity=".22"/></pattern>
+${colors.map((color,i)=>`<radialGradient id="halo${i}"><stop stop-color="${color}" stop-opacity=".75"/><stop offset=".36" stop-color="${color}" stop-opacity=".25"/><stop offset=".68" stop-color="${color}" stop-opacity=".06"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
+<radialGradient id="lens${i}" cx=".47" cy=".47" r=".54"><stop stop-color="#fffcea"/><stop offset=".24" stop-color="${['#ffb4aa','#d3ffe0','#fff5ba'][i]}"/><stop offset=".52" stop-color="${color}"/><stop offset=".89" stop-color="${['#f42439','#0cda7e','#ffae0a'][i]}"/><stop offset="1" stop-color="${color}"/></radialGradient>`).join('')}</defs>`;
+function pcb(){
+ let s=defs+`<rect x="10" y="12" width="580" height="521" rx="21" fill="#061b20" stroke="#31504c" stroke-width="2"/><rect x="10" y="6" width="580" height="521" rx="21" fill="url(#base)" stroke="#39645f" stroke-width="2"/><rect x="10" y="6" width="580" height="521" rx="21" fill="url(#matte)"/>`;
+ let traces=['M80 458H119L170 407V285L199 256','M77 477H119L151 445H186L195 436H390L405 421H482L515 456','M65 464H111L137 438H177L196 419H366L392 393H433L464 424H520','M190 128V116L213 93H247L263 109H352L378 83H451L480 112V335','M194 172L158 136H127L100 163V282L139 321H172L198 295','M258 176H308L331 153H419L442 177H462V291L421 332','M259 218H289L320 247H413L424 236','M256 256L289 289H363L411 337','M259 339H305L359 390H413L445 362V287','M189 342V367L208 386H336L355 404H373','M190 209H166L153 196V134L111 92H80','M243 160H315L328 147V92','M412 159L380 191V284L413 313','M400 150L363 187V277L403 317','M265 301H325L352 328V365L377 389H408','M244 130H277L301 155V205H357L381 229H419'];
+ for(let i=0;i<3;i++)traces.push(leds.map(([x,y],n)=>{let f=.88-i*.029;return (n?'L':'M')+(300+(x-300)*f).toFixed(1)+' '+(264+(y-264)*f).toFixed(1)}).join('')+'Z');
+ s+='<g stroke="#54917d" stroke-opacity=".30" stroke-width="3" stroke-linejoin="round" fill="none">'+traces.map(d=>'<path d="'+d+'"/>').join('')+'</g>';
+ for(let [x,y] of [[34,30],[566,30],[34,502],[566,502]])s+=`<circle cx="${x}" cy="${y}" r="12" fill="#0b161e" stroke="#75887e" stroke-width="4"/><circle cx="${x}" cy="${y}" r="9" fill="#0a1218" stroke="#172a31" stroke-width="2"/>`;
+ for(let j=0;j<6;j++){
+  let n=[1,4,2,5,3,6][j],y=144+j*37;
+  s+=`<g transform="translate(211 ${y})"><text x="-48" y="5" text-anchor="end" fill="#d3e7dc" font-size="16">R${n}</text><path d="M-39 0H39" stroke="url(#lead)" stroke-width="4"/><path d="M-39 0H39" stroke="#a2b8b4" stroke-width="3"/>
+  <circle cx="-39" r="5" fill="url(#lead)"/><circle cx="39" r="5" fill="url(#lead)"/>
+  <rect x="-26" y="-8" width="52" height="19" rx="7" fill="#071821"/><rect x="-26" y="-9" width="52" height="17" rx="6" fill="url(#resin)"/>
+  ${(n<4?['#f5c841','#833c91','#17222c','#66392e','#653926']:['#653926','#17222c','#17222c','#17222c','#653926']).map((co,i)=>`<rect x="${-21+i*9}" y="-9" width="4.4" height="17" fill="${co}"/>`).join('')}<path d="M-22 -5H22" stroke="white" stroke-opacity=".23" stroke-width="2"/></g>`;
+ }
+ for(let k=0;k<3;k++){
+  let t=195+k*84,n=[2,3,1][k];
+  s+=`<g transform="translate(305 ${t})">
+  <path d="M-29 11V4a29 29 0 0 1 58 0V11Z" fill="#091418" stroke="#94aca3" stroke-width="1.5"/>
+  <path d="M-26 7V2a26 26 0 0 1 52 0V7Z" fill="url(#black)" stroke="#0b1116" stroke-width="2"/>
+  <path d="M-24 6H24" stroke="#66717c" stroke-width="2"/>
+  <text x="0" y="32" text-anchor="middle" font-size="18" fill="#d9eee5">Q${k+1}</text>
+  <circle class="qstatus" cx="0" cy="-6" r="5" stroke="${colors[k]}" stroke-width="1.3"/>
+  </g>
+  <g transform="translate(400 ${153+88*k})">
+  <text y="-31" text-anchor="middle" font-size="17" fill="#d6e9dc">C${n}</text>
+  <circle r="26" cy="3" fill="#05131c"/><circle r="25" fill="url(#black)" stroke="#a2b5b0"/>
+  <circle r="20" fill="url(#capMetal)" stroke="#161f23" stroke-width="2"/>
+  <path d="M-11 -11L11 11M11 -11L-11 11" stroke="#596c73" stroke-width="2"/><text x="${n==1?-35:35}" text-anchor="middle" font-size="18" y="7" fill="#d3e7dc">+</text></g>`;
+ }
+ s+=`<g transform="translate(87 466)"><rect x="-28" y="-42" width="56" height="103" rx="5" fill="url(#black)" stroke="#0b1013" stroke-width="3"/><rect x="-29" y="40" width="58" height="23" rx="3" fill="#131e24" stroke="#4d5860"/><path d="M-23 -31h46M-23 -28v63" stroke="#68737b" fill="none" stroke-width="1.5"/><text y="-53" text-anchor="middle" font-size="17" fill="#cde2dc">P1</text></g>
+ <g transform="translate(516 467)"><rect x="-33" y="-33" width="66" height="66" rx="7" fill="url(#black)" stroke="#051b21" stroke-width="4"/><rect x="-28" y="-28" width="56" height="56" rx="7" fill="url(#capMetal)"/><rect x="-21" y="-20" width="42" height="43" rx="6" fill="#142933"/><rect x="-16" y="-18" width="32" height="34" rx="5" fill="#2589c8" stroke="#63b8ea" stroke-width="2"/><text y="-45" text-anchor="middle" font-size="17" fill="#cde2dc">S1</text></g>
+ <text x="135" y="506" font-weight="bold" font-size="17" letter-spacing="1.6" fill="#bed4cc">TJ-804</text>`;
+ leds.forEach(([x,y],i)=>{
+   let k=i%3;
+   s+=`<g transform="translate(${x} ${y})" class="lamp" id="d${i+1}"><circle r="24.7" fill="#0b1a1d" stroke="#8ba79d" stroke-width="1.6"/><circle r="21" fill="#101d23" stroke="${colors[k]}" stroke-opacity=".48" stroke-width="1.8"/>
+   <g class="unlit"><circle r="17" fill="${colors[k]}" opacity=".13"/><path d="M-12 -9q9 -9 20 -3" stroke="white" opacity=".33" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M-7 9l13 -18" stroke="${colors[k]}" stroke-opacity=".58" stroke-width="3" stroke-linecap="round"/></g>
+   <g class="light"><circle r="58" fill="url(#halo${k})"/><circle r="21.4" fill="url(#lens${k})" stroke="${colors[k]}" stroke-width="1.5"/><path d="M-15 -9q6 -10 18 -8" stroke="white" opacity=".75" stroke-width="2.8" stroke-linecap="round" fill="none" class="specular"/></g>
+   <g class="labelD"><circle r="22.2" fill="#071118" fill-opacity=".84"/><text text-anchor="middle" font-size="18" font-weight="600" y="6" fill="#fff">D${i+1}</text></g></g>`;
+ });
+ $('board').innerHTML=s;
+ $('groups').innerHTML=names.map((v,k)=>`<div class="group" style="--co:${colors[k]}"><i></i><b>Q${k+1}</b><span></span></div>`).join('');
+}
+pcb();
+
+const groups=[...document.querySelectorAll('.group')],lampEls=[...document.querySelectorAll('.lamp')],qs=[...document.querySelectorAll('.qstatus')];
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,cycle=0,last=performance.now(),prevPhase=-1,beat,period,ms,graphX,graphWidth,trace,traceDots,phaseBand;
+const exponent=Math.log(6.8/4.3);
+function vb(p){return 5-6.8*Math.exp(-p*exponent)}
+function duration(){
+ const tau=Number($('cap').value)*Number($('res').value);
+ beat=tau*exponent;period=beat*3;
+ ms=Math.max(320,beat*Number($('speed').value));
+ $('tau').textContent=+tau.toFixed(1)+' ms';
+ $('actual').textContent=`目前选择 ${$('res').value} kΩ 和 ${$('cap').value} μF。时间常数约 ${+tau.toFixed(1)} ms，每拍约 ${+beat.toFixed(1)} ms，完整三拍约 ${+period.toFixed(1)} ms。`;
+ document.querySelectorAll('#ticks span').forEach((el,i)=>el.textContent=i===0?'0':Math.round(i*beat)+(i===3?' ms':''));
+}
+function pair(old,off){
+ let p=old+1,n=off+1,col=colors[old];
+ const wire='#8195a5',aqua='#7cf1d5';
+ let d=`<path d="M29 15H404" stroke="${wire}" stroke-width="1.7"/><text x="3" y="20" style="font-size:15px">+5V</text>`;
+ function q(x,idx,lit){
+   const c=lit?colors[idx]:wire,kind=lit?'导通':'截止',dx=lit?-1:1,ta=lit?'end':'start',xl=x+dx*29;
+   return `<g>
+   <g fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round">
+     <path d="M${x} 15v19m0 16v16m0 27v35l-20 14m0 -12v40m0 -12 20 14v14"/>
+     <rect x="${x-6}" y="66" width="12" height="27" rx="1.5"/>
+     <path d="M${x-10} 34h20l-10 16Z M${x-10} 50h20" fill="${lit?c:'#12202a'}"/>
+     <path d="M${x-11} 170l10 1-4-9Z" fill="${c}"/>
+     <path d="M${x-12} 186h24m-20 5h16m-12 5h8"/>
+     ${lit?`<path d="M${x+14} 44l9-9m-6 0h6v6m-5 10 9-9m-6 0h6v6" stroke-width="1.6"/>`:''}
+     <circle cx="${x-8}" cy="150" r="29" opacity=".55" stroke-width="1.4"/>
+   </g>
+   <circle cx="${x}" cy="15" r="3" fill="${c}"/>
+   <text x="${xl}" y="48" text-anchor="${ta}" class="s" style="fill:${lit?c:'#adbdca'}">${names[idx]} ×6</text>
+   <text x="${x+dx*15}" y="85" text-anchor="${ta}">R${idx+4}</text>
+   <text x="${x+35}" y="150" text-anchor="middle">Q${idx+1}</text>
+   <text x="${x+35}" y="171" text-anchor="middle" class="s" style="fill:${lit?c:'#b0c1cc'}">${kind}</text></g>`;
+ }
+ d+=q(80,old,true)+q(350,off,false);
+ d+=`<g fill="none" stroke-width="2.1">
+ <path d="M60 150H27" stroke="${col}"/>
+ <path d="M80 109H157m0 -15v30" stroke="${col}"/>
+ <path d="M167 94v30m0 -15H240v41h90M240 15v30m0 28v36" stroke="${aqua}"/>
+ <rect x="234" y="45" width="12" height="28" stroke="${aqua}"/>
+ <path id="flow" d="M240 19v23M240 76v33H169" stroke-width="3.3" stroke-dasharray="4 9" stroke="#fff" stroke-linecap="round"/>
+ </g>
+ <circle cx="80" cy="109" r="3.7" fill="${col}"/><circle cx="240" cy="109" r="4" fill="${aqua}"/><circle cx="240" cy="15" r="3" fill="${aqua}"/>
+ <text x="162" y="83" text-anchor="middle">C${n}</text><text x="257" y="64">R${n}</text>
+ <text class="s" x="94" y="95" style="fill:${col}">低</text>
+ <text class="s" x="251" y="133" style="fill:${aqua}">基极</text>
+ <text x="240" y="177" id="pairV" text-anchor="middle" style="fill:${aqua}"></text>`;
+ $('pair').innerHTML=d;
+ $('pair').setAttribute('aria-label',`Q${p} 已导通，集电极为低电位。R${n} 向 C${n} 充电，Q${n} 的基极电压正在回升。`);
+}
+function step(phase){
+ const off=(phase+1)%3,following=(phase+2)%3,n=off+1,p=phase+1;
+ lampEls.forEach((el,i)=>el.setAttribute('class','lamp '+(i%3===off?'off':'on')));
+ qs.forEach((el,i)=>el.setAttribute('fill',i===off?'#17212a':colors[i]));
+ groups.forEach((el,i)=>{
+   el.classList.toggle('off',off===i);
+   el.querySelector('span').textContent=names[i]+'灯'+(off===i?'灭':'亮');
+ });
+ $('counter').textContent=`第 ${p} / 3 拍`;
+ $('stateTitle').innerHTML=`<span style="color:${colors[off]}">${names[off]}灯熄灭</span>，Q${n} 截止`;
+ $('why').textContent=`Q${p} 刚导通，集电极电压骤降。电容 C${n} 两端的电压差不能突变，另一端的 Q${n} 基极电压也跟着下降。`;
+ $('chargeLabel').textContent=`Q${n} 基极电压回升`;
+ $('then').textContent=`电源通过 R${n} 给 C${n} 充电。基极电压回到约 0.7 V 时，Q${n} 导通，${names[off]}灯亮起，C${following+1} 随即让${names[following]}灯熄灭。`;
+ $('board').setAttribute('aria-label',`${names[off]}灯六颗熄灭，${names[phase]}灯和${names[following]}灯共十二颗亮起`);
+ pair(phase,off);
+}
+function graph(){
+ const box=$('tracks'),width=box.getBoundingClientRect().width,style=getComputedStyle(box);
+ graphX=parseInt(style.getPropertyValue('--left'));graphWidth=width-graphX-parseInt(style.getPropertyValue('--right'));
+ const x=ph=>graphX+ph*graphWidth/3;
+ let s=`<svg role="img" aria-label="Q1、Q2、Q3 基极电压随时间变化。基极被拉低的顺序是 Q2、Q3、Q1。" viewBox="0 0 ${width} 216">
+ <rect x="${graphX}" y="0" width="${graphWidth}" height="216" fill="#0d151d" rx="5"/>
+ <rect id="phaseBand" width="${graphWidth/3}" height="216" fill="#b4eefa" opacity=".045"/>`;
+ for(let i=0;i<=12;i++)s+=`<path d="M${x(i/4)} 0V216" stroke="${i%4?'#1e2a36':'#34404d'}" stroke-width="1"/>`;
+ for(let k=0;k<3;k++){
+   const top=72*k+11,where=(k+2)%3;
+   let path=`M${x(0)} ${top}H${x(where)}V${top+50}`;
+   for(let j=1;j<=48;j++)path+=`L${x(where+j/48).toFixed(2)} ${(top+20*(.7-vb(j/48))).toFixed(2)}`;
+   path+='H'+x(3);
+   s+=`<path d="M${x(0)} ${top}H${x(3)} M${x(0)} ${top+50}H${x(3)}" stroke="#27333e" stroke-dasharray="3 4"/>
+   <text x="0" y="${top+17}" fill="${colors[k]}" font-weight="600">Q${k+1}${width>530?' · '+names[k]+'灯':''}</text>
+   <text id="v${k}" x="0" y="${top+39}" fill="#d3dfeb"></text>
+   <path fill="none" stroke="${colors[k]}" stroke-width="2.35" stroke-linejoin="round" d="${path}"/>`;
+ }
+ s+='<path id="cursor" stroke="#d8f9fa" stroke-width="1.3" d="M0 0V216"/>'+colors.map((c,i)=>`<circle r="4.3" fill="${c}" stroke="#0e161d" stroke-width="1.6" id="dot${i}"/>`).join('')+'</svg>';
+ box.innerHTML=s;
+ trace=$('cursor');traceDots=[0,1,2].map(i=>$('dot'+i));phaseBand=$('phaseBand');
+ paint();
+}
+function volts(v){return (v<-.005?'−':'')+Math.abs(v).toFixed(2)+' V'}
+function paint(){
+ const phase=Math.floor(cycle),sub=cycle-phase,off=(phase+1)%3,v=vb(sub);
+ if(phase!==prevPhase){step(phase);prevPhase=phase}
+ const val=volts(v);
+ $('voltage').textContent=val;$('pairV').textContent=val;
+ $('flow').setAttribute('stroke-dashoffset',-sub*100);
+ $('fill').style.transform='scaleX('+((v+1.8)/2.5)+')';
+ if(!trace)return;
+ const x=graphX+graphWidth*cycle/3;
+ phaseBand.setAttribute('x',graphX+graphWidth*phase/3);
+ trace.setAttribute('transform','translate('+x+',0)');
+ traceDots.forEach((el,i)=>{
+   const level=i===off?v:.7;
+   el.setAttribute('cx',x);el.setAttribute('cy',72*i+11+20*(.7-level));$('v'+i).textContent=volts(level);
+ });
+ $('scrub').value=Math.min(2999,Math.round(cycle*1000));
+ $('scrub').setAttribute('aria-valuetext',`第 ${phase+1} 拍，${names[off]}灯灭，基极电压 ${val}`);
+}
+function state(){
+ $('play').querySelector('span').textContent=running?'暂停':'播放';
+ $('playIcon').setAttribute('d',running?'M7 5v14M17 5v14':'M6 4l13 8-13 8Z');
+ $('modeTag').classList.toggle('stop',!running);
+ $('modeTag').querySelector('span').textContent=running?$('speed').selectedOptions[0].textContent+'中':'已暂停';
+ last=performance.now();
+}
+function jump(t){running=false;state();cycle=t<0?t+3:t%3;paint()}
+function loop(now){
+ if(running){
+    cycle=(cycle+Math.max(0,Math.min(100,now-last))/ms)%3;
+    paint();
+ }
+ last=now;requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{running=!running;state()};
+$('prev').onclick=()=>jump(Math.floor(cycle)-1);
+$('next').onclick=()=>jump(Math.floor(cycle)+1);
+$('labelSwitch').onclick=()=>{let b=$('board').classList.toggle('numbered');$('labelSwitch').setAttribute('aria-pressed',String(b))};
+$('scrub').oninput=e=>jump(Number(e.target.value)/1000);
+function seek(e){const t=(e.clientX-$('tracks').getBoundingClientRect().left-graphX)/graphWidth;jump(Math.max(0,Math.min(2.999,t*3)))}
+$('tracks').onpointerdown=e=>{if(e.button===0){$('tracks').setPointerCapture(e.pointerId);seek(e)}};
+$('tracks').onpointermove=e=>{if($('tracks').hasPointerCapture(e.pointerId))seek(e)};
+for(const id of ['res','cap','speed'])$(id).onchange=()=>{duration();state();paint()};
+let wasRunning=false;
+function showNotes(math){
+ wasRunning=running;running=false;state();$('book').showModal();$('book').scrollTop=math?$('math').offsetTop-86:0;
+}
+$('book').onclose=()=>{running=wasRunning;state()};
+$('notes').onclick=()=>showNotes(false);$('more').onclick=()=>showNotes(true);
+$('close').onclick=()=>$('book').close();
+$('book').onclick=e=>{if(e.target===$('book')){const b=$('book').getBoundingClientRect();if(e.clientX<b.left||e.clientY<b.top||e.clientX>b.right||e.clientY>b.bottom)$('book').close()}};
+document.addEventListener('visibilitychange',()=>last=performance.now());
+duration();state();graph();new ResizeObserver(graph).observe($('tracks'));requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
